@@ -60,7 +60,7 @@ standalone/
 1. **daemon 引擎复用**：多步推理 / Agent 会话链（runs 列表、chat 流式、dispatch、审批与计划卡）仍未接；`client-core` daemon 目录尚未 vendor，独立壳还不能读共享 endpoint 连宿主在线引擎。当前 Agent 模式按未就绪兜底，本地直接出图/出片已闭环。
 2. **产物补全**：mac-arm64 首版已出 `.app` zip；Windows `win32-x64` `.exe` 待补。当前 `.app` 未做 macOS 代码签名 / 公证，首次打开可能被 Gatekeeper 拦；正式分发需补签名身份。
 3. **vendor 类型基线**：renderer `tsc` 剩余报错全部位于 vendor（strict 推断、`events.ts` 既有基线、`Icon.tsx` 注册表缺键），不阻塞 Vite 打包；需对照主仓基线区分既有错与新引入错，并补全图标闭包。
-4. **仓库可见性 / 市场源**：远程仓当前为 private。宿主远程下载走匿名镜像（无凭据），private 仓的清单与 Release 资产拉不到；要进公开市场需先把仓改为 public，或在本机用本地目录旁加载。索引源 URL：`https://cdn.jsdelivr.net/gh/aha-iii/laji-plugins@main/pluginhub/index.json`（仅公开仓可达）。
+4. **仓库可见性 / 市场源**：仓已设为 **public**，宿主远程下载（匿名镜像）与清单/Release 资产可达。索引源 URL：`https://cdn.jsdelivr.net/gh/aha-iii/laji-plugins@main/pluginhub/index.json`。若改回 private，匿名市场将 404，只能本机旁加载。
 
 ## 开发联调
 
