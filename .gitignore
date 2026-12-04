@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+release/
+out/
+build/
+
+# Packaged standalone binaries (released artifacts are not tracked here)
+standalone/**/*.app/
+standalone/**/*.exe
+standalone/**/*.dmg
+standalone/**/*.zip
+standalone/**/*.tar.gz
+
+# Logs / OS
+*.log
+.DS_Store
+
+# Local env / secrets
+.env
+.env.*
+*.local
