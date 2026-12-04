@@ -16,7 +16,7 @@
     "noEmit": true,
     "baseUrl": ".",
     "paths": {
-      "@laji/client-core/*": ["../../packages/laji-client-core/src/*"]
+      "@laji/client-core/*": ["vendor/laji-client-core/src/*"]
     }
   },
   "include": ["src/main/**/*.ts", "src/preload/**/*.ts", "src/shared/**/*.ts"],

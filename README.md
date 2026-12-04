@@ -21,14 +21,15 @@ Laji Agent 的插件包：内嵌一份可独立启动的桌面客户端产物，
 laji.plugin.toml                 # 插件清单（贡献点、入口、平台、图标）
 
 client/                          # 独立客户端源码工程（Electron 主进程 + React 渲染端）
-  src/main/                      # 主进程：窗口、生命周期
-  src/preload/                   # preload 桥
+  src/main/                      # 主进程：窗口、生命周期、IPC 分发
+  src/preload/                   # preload 桥（向渲染端暴露 window.nerve）
   src/renderer/
     studio/                      # 造梦AI 创作台视图（原宿主创造模式 studio 皮肤，整套迁入）
     components/                  # Sidebar / ChatView / provider-brand 独立端桩
-    bridge.ts / studio-bridge.ts # 渲染端 IPC 桥与创作台执行嘴
-    App.tsx / main.tsx          # 渲染端入口（当前仍为占位壳，待接 studio 视图）
+    bridge.ts / studio-bridge.ts # 渲染端 IPC 桥与创作台执行嘴（桥缺失时兜底）
+    App.tsx / main.tsx          # 渲染端入口：已挂接 StudioSidebar + StudioSessionView
   src/shared/                    # 协议类型、模型清单、品牌映射等本地模块
+  vendor/                        # 自包含依赖闭包：client-core / ui 源码与样式表
   package.json / vite.config.mts / esbuild.mjs / tsconfig*
 
 standalone/
@@ -46,21 +47,26 @@ standalone/
 - 创作台整套视图从宿主创造模式迁入 `client/src/renderer/studio/`：创作舞台、分镜、画布、资产、工具、短剧工作室（v8）各页与本地状态层（store/specs/threads/format/binding/模型清单）。
 - 本地 shared 模块迁入 `client/src/shared/`：媒体路径、模型能力表、模型清单、服务商目录、用户模型。
 - 独立端桥接与组件桩：`studio-bridge`、`provider-brand`、`Sidebar`（类型桥到 client-core `RunListEntry`）、`ChatView`（对话页占位）。
+- **依赖自包含**：`@laji/client-core`、`@laji/ui`、`@nerve-ext/webview` 的传递闭包（95 个源文件）vendor 到 `client/vendor/`；`vite.config.mts`、`esbuild.mjs`、两个 `tsconfig` 的别名与路径全部改指仓内 vendor，不再依赖宿主仓 `packages/` 与 `scripts/`。
+- **入口装配**：`App.tsx` 挂接 `StudioSidebar` + `StudioSessionView`，会话/运行以空桩喂入；`main.tsx` 在 `<html>` 落 `data-workbench-skin="studio"` 并按宿主顺序引入基础表与四张 studio 样式表；`bridge.ts` 在 preload 未注入 `window.nerve` 时返回拒绝/空解绑，不再抛 `undefined`。
+- **样式引入**：`studio.css`、`studio-v8.css`、`studio-timeline.css`、`studio-agent.css` 及 `styles.css`、`ui-styles.css`、`theme.css` 一并入仓。
 
 ### 待完成
 
-1. **依赖自包含**：`client` 仍引用宿主仓的 `@laji/client-core`、`@laji/ui` 与 `scripts/lib/client-vite-aliases.mjs`；`vite.config.mts`、`esbuild.mjs` 里指向 `../../packages`、`../../scripts` 的路径需改成本仓 `vendor/` 或发布依赖。
-2. **入口装配**：渲染端 `App.tsx`/`main.tsx` 仍是占位壳，尚未挂接 `StudioSessionView` + `StudioSidebar`，并注入桥的 dispatcher/attacher。
-3. **样式引入**：创作台样式来自 `laji-ui/skins/studio/studio.css`、`studio-agent.css`，需随依赖一并带入。
-4. **产物替换**：`standalone/darwin-arm64/bin/zaomeng` 是 DEV 启动器；正式分发时把 `standalone/<platform>/` 整体替换为打包出的 macOS `.app` / Windows `.exe`，清单 `entry` 指向产物内可执行文件。
+1. **daemon / 会话接线**：主进程目前只注册 `app:info`；`studio:*` handler、桥的 dispatcher/attacher、运行列表与工作区绑定尚未接入。当前生成 / 上传 / 作业走失败兜底，侧栏停在「正在准备工作区…」。
+2. **产物打包**：`standalone/darwin-arm64/bin/zaomeng` 仍是 DEV 启动器；正式分发时把 `standalone/<platform>/` 整体替换为打包出的 macOS `.app` / Windows `.exe`，清单 `entry` 指向产物内可执行文件。
+3. **vendor 类型基线**：renderer `tsc` 剩余 93 个报错全部位于 vendor（strict 推断、`events.ts` 既有基线、`Icon.tsx` 注册表缺键），不阻塞 Vite 打包；需对照主仓基线区分既有错与新引入错，并补全图标闭包。
+4. **仓库可见性**：远程仓当前为 private，公开分发前需确认改为 public。
 
-## 开发联调（当前依赖宿主仓）
+## 开发联调
 
 ```sh
-# 在宿主开发仓的 apps/zaomeng 下
+cd client
 npm install
-npm run build
-# 由宿主 dev 环境注入 LAJI_REPO_ROOT 后启动入口
+npm run build:renderer   # Vite 打包渲染端
+npx vite preview         # 浏览器预览（无 preload，桥接走兜底桩，首页可静态渲染）
+npm run build:main       # esbuild 打包主进程 / preload
+npm run start            # Electron 桌面窗（需先完成 build:main）
 ```
 
 ## 忽略项

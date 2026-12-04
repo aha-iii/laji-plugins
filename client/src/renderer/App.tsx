@@ -1,40 +1,61 @@
-// Standalone Zaomeng AI client shell. Phase 1: dark-glass brand shell; the
-// full creation stage (sessions, assets, scripts, cuts) wires in with the
-// engine integration.
+// Standalone Zaomeng AI client shell.
+//
+// Phase 1 wires the original host "造梦 AI" studio skin (StudioSidebar +
+// StudioSessionView) into this independent client. Session/run facts come from
+// the host daemon in production; here they are stubbed to empty so the creation
+// home page renders standalone. Callbacks are no-ops until the daemon bridge
+// is attached.
 
-import { Icon } from "@nerve-ext/webview/components/Icon";
-import type { IconName } from "@nerve-ext/webview/components/Icon";
+import { StudioSidebar } from "./studio/StudioSidebar";
+import { StudioSessionView } from "./studio/StudioSessionView";
+import { initialState } from "@laji/ui/state";
 
-const FEATURES: { icon: IconName; label: string }[] = [
-  { icon: "sparkles", label: "视频生成" },
-  { icon: "canvas", label: "图片生成" },
-  { icon: "layers", label: "分镜编排" },
-];
+const noop = () => {};
 
 export function App() {
   return (
-    <div className="zm-app">
-      <header className="zm-topbar">
-        <span className="zm-brand">
-          <Icon name="sparkles" size={18} />
-          造梦AI
-        </span>
-        <span className="zm-sub">视频 · 图片 · 分镜生成</span>
-      </header>
-      <main className="zm-main">
-        <h1 className="zm-hero">你好，今天想要创作什么？</h1>
-        <p className="zm-hint">造梦AI 作为独立客户端打开，会话与素材接续主应用。</p>
-        <div className="zm-features">
-          {FEATURES.map((f) => (
-            <div className="zm-feature" key={f.label}>
-              <span className="zm-feature-icon">
-                <Icon name={f.icon} size={22} />
-              </span>
-              <span>{f.label}</span>
-            </div>
-          ))}
-        </div>
-      </main>
+    <div className="zm-shell">
+      <StudioSidebar
+        runs={null}
+        activeRunId={null}
+        onOpenRun={noop}
+        activeModelId={null}
+      />
+      <StudioSessionView
+        chat={initialState}
+        selectedSessionRootRunId={null}
+        historyOpen={false}
+        pickedFile={null}
+        picking={false}
+        onSend={noop}
+        onModeChange={noop}
+        onSandboxScopeChange={noop}
+        onToolSurfaceChange={noop}
+        onModelChange={noop}
+        onPickFile={noop}
+        onNewSession={noop}
+        onOpenSettings={noop}
+        onApprove={noop}
+        onDecidePlan={noop}
+        onOpenDiff={noop}
+        onOpenFile={noop}
+        onOpenRunReview={noop}
+        onOpenRun={noop}
+        onOpenSubagentRun={noop}
+        onCloseSubagentRun={noop}
+        onRestoreCheckpoint={noop}
+        onViewCompactionArchive={noop}
+        onRestartDaemon={noop}
+        onReconnect={noop}
+        onCancel={noop}
+        onCancelTool={noop}
+        onCloseHistory={noop}
+        onRefreshHistory={noop}
+        onReplay={noop}
+        onContinue={noop}
+        onToggleCheckpoints={noop}
+        onCompactionArchiveClosed={noop}
+      />
     </div>
   );
 }

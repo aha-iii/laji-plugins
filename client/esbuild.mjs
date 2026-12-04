@@ -9,7 +9,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const production = process.argv.includes("--production");
 const watch = process.argv.includes("--watch");
 
-const clientCore = resolve(here, "../../packages/laji-client-core/src");
+const clientCore = resolve(here, "vendor/laji-client-core/src");
 
 const alias = {
   "@laji/client-core/daemon": resolve(clientCore, "daemon"),

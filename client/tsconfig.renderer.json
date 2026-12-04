@@ -5,7 +5,7 @@
     "moduleResolution": "Bundler",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
-    "types": ["vite/client"],
+    "types": ["vite/client", "node"],
     "strict": true,
     "noImplicitOverride": true,
     "noUncheckedIndexedAccess": true,
@@ -16,12 +16,12 @@
     "isolatedModules": true,
     "baseUrl": ".",
     "paths": {
-      "@laji/client-core/*": ["../../packages/laji-client-core/src/*"],
-      "@laji/ui/*": ["../../packages/laji-ui/src/*"],
-      "@nerve-ext/webview/*": ["../../packages/laji-ui/src/*"],
-      "react": ["./node_modules/@types/react", "../../node_modules/@types/react"],
-      "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime", "../../node_modules/@types/react/jsx-runtime"],
-      "react-dom/client": ["./node_modules/@types/react-dom/client", "../../node_modules/@types/react-dom/client"]
+      "@laji/client-core/*": ["vendor/laji-client-core/src/*"],
+      "@laji/ui/*": ["vendor/laji-ui/src/*"],
+      "@nerve-ext/webview/*": ["vendor/laji-ui/src/*"],
+      "react": ["./node_modules/@types/react"],
+      "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime"],
+      "react-dom/client": ["./node_modules/@types/react-dom/client"]
     }
   },
   "include": ["src/renderer/**/*.ts", "src/renderer/**/*.tsx", "src/shared/**/*.ts", "src/preload/api.ts"]

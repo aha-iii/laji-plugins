@@ -3,22 +3,27 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
-import { agentUi, clientCore, nerveClientAliases, nerveRoot } from "../../scripts/lib/client-vite-aliases.mjs";
-
 const here = dirname(fileURLToPath(import.meta.url));
+
+const clientCore = resolve(here, "vendor/laji-client-core/src");
+const ui = resolve(here, "vendor/laji-ui/src");
 
 function norm(p: string): string {
   return p.replace(/\\/g, "/");
 }
 
-const watchRoots = [resolve(here, "src"), agentUi, clientCore].map(norm);
+const watchRoots = [resolve(here, "src"), clientCore, ui].map(norm);
 
 export default defineConfig({
   root: resolve(here, "src/renderer"),
   base: "./",
   plugins: [react()],
   resolve: {
-    alias: nerveClientAliases(),
+    alias: [
+      { find: /^@laji\/client-core\/(.*)$/, replacement: `${clientCore}/$1` },
+      { find: /^@laji\/ui\/(.*)$/, replacement: `${ui}/$1` },
+      { find: /^@nerve-ext\/webview\/(.*)$/, replacement: `${ui}/$1` },
+    ],
     dedupe: ["react", "react-dom"],
   },
   server: {
@@ -26,7 +31,7 @@ export default defineConfig({
     port: 5176,
     strictPort: true,
     fs: {
-      allow: [resolve(here, ".."), nerveRoot, resolve(here, "../../node_modules"), resolve(here, "node_modules")],
+      allow: [resolve(here, ".."), resolve(here, "node_modules")],
     },
     watch: {
       ignored: (path: string) => {

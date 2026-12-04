@@ -7,9 +7,7 @@ import * as path from "node:path";
 import type {
   AppInfo,
   InvokeMethod,
-  InvokeParams,
   InvokeResponse,
-  InvokeResult,
 } from "../shared/desktop-messages";
 import { IPC_CHANNELS } from "../shared/desktop-messages";
 import { createMainWindow, type Logger } from "./window";
@@ -34,9 +32,12 @@ function appInfo(): AppInfo {
   };
 }
 
-const HANDLERS: {
-  [M in InvokeMethod]: (params: InvokeParams<M>) => InvokeResult<M>;
-} = {
+type InvokeHandler = (params: unknown) => unknown;
+
+// Only the methods wired in the standalone client are registered here. Any
+// studio:* / model:* method the daemon would normally serve falls through to
+// the failure response below until its handler is attached.
+const HANDLERS: Partial<Record<InvokeMethod, InvokeHandler>> = {
   "app:info": () => appInfo(),
 };
 
@@ -44,13 +45,14 @@ function registerIpc(): void {
   ipcMain.handle(IPC_CHANNELS.invoke, (_event, raw: unknown) => {
     const req = raw as { method?: InvokeMethod; params?: unknown };
     const method = req?.method as InvokeMethod | undefined;
-    if (!method || !(method in HANDLERS)) {
+    const handler = method ? HANDLERS[method] : undefined;
+    if (!method || !handler) {
       const res: InvokeResponse<never> = { ok: false, error: `unknown method: ${String(method)}` };
       return Promise.resolve(res);
     }
     try {
-      const result = HANDLERS[method]((req?.params ?? {}) as InvokeParams<typeof method>);
-      const res: InvokeResponse<typeof result> = { ok: true, result };
+      const result = handler((req?.params ?? {}) as never);
+      const res: InvokeResponse<unknown> = { ok: true, result };
       return Promise.resolve(res);
     } catch (e) {
       const res: InvokeResponse<never> = { ok: false, error: e instanceof Error ? e.message : String(e) };
