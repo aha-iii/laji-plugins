@@ -45,7 +45,10 @@ import {
 
 const APP_ROOT = path.resolve(__dirname, "..", "..");
 const DIST_DIR = path.join(APP_ROOT, "dist");
-const DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL ?? null;
+// Never adopt a dev server URL inside a packaged build: the standalone .app
+// can otherwise inherit VITE_DEV_SERVER_URL from a host dev process and load
+// the host's dev page instead of its own bundled renderer.
+const DEV_SERVER_URL = app.isPackaged ? null : process.env.VITE_DEV_SERVER_URL ?? null;
 
 const log: Logger = {
   info: (msg) => console.info(`[zaomeng] ${msg}`),
