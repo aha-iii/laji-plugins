@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-04",
+  "plugins": [
+    {
+      "id": "com.nerve.zaomeng",
+      "order": 20,
+      "name": "造梦 AI",
+      "description": "造梦 AI 独立客户端：本地出图 / 出片 / 关键帧 / 分镜合成的创作台，脱离 Laji Agent 宿主进程单独启动。",
+      "version": "0.1.0",
+      "category": "desktop",
+      "kind": [
+        "app",
+        "workbench"
+      ],
+      "trust": "L3",
+      "featured": false,
+      "publisher": "Nerve",
+      "permissions": [],
+      "homepage": "https://github.com/aha-iii/laji-plugins",
+      "install": {
+        "type": "release",
+        "owner": "aha-iii",
+        "repo": "laji-plugins",
+        "tag": "v0.1.0",
+        "assets": {
+          "mac-arm64": "zaomeng-0.1.0-mac-arm64.zip"
+        },
+        "assetSha256": {
+          "mac-arm64": "524e10c8c69258eaa49983c933c443ea45256ba0a7125781720880a4a8f79570"
+        }
+      },
+      "size": 133014302,
+      "updated": "2026-12-04"
+    }
+  ]
+}

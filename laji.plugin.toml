@@ -4,9 +4,8 @@
 # 插件目录之外的应用目录，登记可执行入口；它脱离宿主进程树运行，可单独启动。
 # 与 `[[contributions.apps]]`（宿主托管的长驻子进程）不同，独立客户端不挂宿主生命周期。
 #
-# 第一阶段：产物目录里是占位可执行入口，用于跑通「安装解盘 → 登记入口 → 独立唤起 →
-# 卸载清理」闭环。后续把 `apps/zaomeng` 打包出的平台产物（macOS `.app` / Windows `.exe`）
-# 替换进 `standalone/<platform>/` 即可，清单不用改。
+# 产物：`standalone/darwin-arm64/` 内嵌 electron-builder 打出的 `Zaomeng AI.app`，
+# 宿主按平台自动探测 `*.app/Contents/MacOS/<bin>`。Windows `.exe` 后续补 win32-x64。
 
 [plugin]
 id = "com.nerve.zaomeng"
@@ -24,7 +23,7 @@ name = "造梦 AI"
 # 包内产物根目录，`${platform}` 由宿主按 darwin-arm64 / win32-x64 展开。
 dir = "standalone/${platform}"
 # 相对 `dir` 的可执行入口；留空则按平台探测（*.app / *.exe / 可执行文件）。
-entry = "bin/zaomeng"
+entry = ""
 # 只在这些平台启动：darwin、darwin-arm64、win32-x64、*。
 platform = "darwin-arm64"
 # Launchpad 磁贴图标。
