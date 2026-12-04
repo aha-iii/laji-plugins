@@ -70,10 +70,9 @@ export function createMainWindow(opts: WindowOptions): BrowserWindow {
       opts.log.error(`loadURL failed: ${err instanceof Error ? err.message : String(err)} (${rendererUrl})`);
     });
   } else {
-    // 生产态挂完整暗色玻璃创作台原型（public/prototype/index.html，本地图片随包拷贝）。
-    const prototypeFile = path.join(opts.distDir, "renderer", "prototype", "index.html");
-    void win.loadFile(prototypeFile).catch((err: unknown) => {
-      opts.log.error(`loadFile failed: ${err instanceof Error ? err.message : String(err)} (${prototypeFile})`);
+    const rendererFile = path.join(opts.distDir, "renderer", "index.html");
+    void win.loadFile(rendererFile).catch((err: unknown) => {
+      opts.log.error(`loadFile failed: ${err instanceof Error ? err.message : String(err)} (${rendererFile})`);
     });
   }
   win.webContents.on("did-fail-load", (_event, code, desc, url) => {

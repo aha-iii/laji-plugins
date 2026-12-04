@@ -50,12 +50,15 @@ standalone/
 - **依赖自包含**：`@laji/client-core`、`@laji/ui`、`@nerve-ext/webview` 的传递闭包（95 个源文件）vendor 到 `client/vendor/`；`vite.config.mts`、`esbuild.mjs`、两个 `tsconfig` 的别名与路径全部改指仓内 vendor，不再依赖宿主仓 `packages/` 与 `scripts/`。
 - **入口装配**：`App.tsx` 挂接 `StudioSidebar` + `StudioSessionView`，会话/运行以空桩喂入；`main.tsx` 在 `<html>` 落 `data-workbench-skin="studio"` 并按宿主顺序引入基础表与四张 studio 样式表；`bridge.ts` 在 preload 未注入 `window.nerve` 时返回拒绝/空解绑，不再抛 `undefined`。
 - **样式引入**：`studio.css`、`studio-v8.css`、`studio-timeline.css`、`studio-agent.css` 及 `styles.css`、`ui-styles.css`、`theme.css` 一并入仓。
+- **本地出片栈移植**：媒体上传/扫描、出图/出片、MLX 分段、关键帧、ffmpeg 合成、串行队列、模型配置文件、模型探测、密钥存储等 15 个主进程模块迁入 `client/src/main/studio/`；精简版密钥存储 `client/src/main/secrets.ts`（加密落盘，无加密后端拒绝明文降级）。
+- **主进程 IPC 装配**：`src/main/index.ts` 建默认工作区 `userData/Studio/default`、注入 `safeStorage` 密钥库、按工作区缓存队列、登记媒体 scheme；补齐 `studio:pickUpload/assets/generate/cancel/active/keyframes/concat/queue/space/models/models:save`、`secrets:setModelApiKey`、`model:probe` 全部 handler；生成心跳按 jobId 推 `studio:progress` 事件。
+- **渲染端接线**：`App.tsx` 注册 dispatcher 槽（引擎未连时明确回「会话引擎尚未连接」，本地出图/出片不走该槽）；Agent 模式 `onSend` 经 dispatch 槽投递，失败记日志。本地生成记录由仓内 `store`（localStorage）维护，不依赖 daemon。
 
 ### 待完成
 
-1. **daemon / 会话接线**：主进程目前只注册 `app:info`；`studio:*` handler、桥的 dispatcher/attacher、运行列表与工作区绑定尚未接入。当前生成 / 上传 / 作业走失败兜底，侧栏停在「正在准备工作区…」。
+1. **daemon 引擎复用**：多步推理 / Agent 会话链（runs 列表、chat 流式、dispatch、审批与计划卡）仍未接；`client-core` daemon 目录尚未 vendor，独立壳还不能读共享 endpoint 连宿主在线引擎。当前 Agent 模式按未就绪兜底，本地直接出图/出片已闭环。
 2. **产物打包**：`standalone/darwin-arm64/bin/zaomeng` 仍是 DEV 启动器；正式分发时把 `standalone/<platform>/` 整体替换为打包出的 macOS `.app` / Windows `.exe`，清单 `entry` 指向产物内可执行文件。
-3. **vendor 类型基线**：renderer `tsc` 剩余 93 个报错全部位于 vendor（strict 推断、`events.ts` 既有基线、`Icon.tsx` 注册表缺键），不阻塞 Vite 打包；需对照主仓基线区分既有错与新引入错，并补全图标闭包。
+3. **vendor 类型基线**：renderer `tsc` 剩余报错全部位于 vendor（strict 推断、`events.ts` 既有基线、`Icon.tsx` 注册表缺键），不阻塞 Vite 打包；需对照主仓基线区分既有错与新引入错，并补全图标闭包。
 4. **仓库可见性**：远程仓当前为 private，公开分发前需确认改为 public。
 
 ## 开发联调

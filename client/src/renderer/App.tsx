@@ -1,18 +1,41 @@
 // Standalone Zaomeng AI client shell.
 //
-// Phase 1 wires the original host "造梦 AI" studio skin (StudioSidebar +
-// StudioSessionView) into this independent client. Session/run facts come from
-// the host daemon in production; here they are stubbed to empty so the creation
-// home page renders standalone. Callbacks are no-ops until the daemon bridge
-// is attached.
+// Wires the original host "造梦 AI" studio skin (StudioSidebar + StudioSessionView)
+// into this independent client. The local creative loop (media import, direct
+// image/video generation, keyframes, concat, queue) runs through the main-process
+// local stack. Multi-step agent reasoning is handed back to the dispatcher slot;
+// until the host online engine is connected that slot reports a clear not-ready
+// failure instead of silently dropping the message.
+
+import { useEffect } from "react";
 
 import { StudioSidebar } from "./studio/StudioSidebar";
 import { StudioSessionView } from "./studio/StudioSessionView";
 import { initialState } from "@laji/ui/state";
+import { setStudioDispatcher, studioDispatch } from "./studio-bridge";
 
 const noop = () => {};
 
 export function App() {
+  // The independent shell has not yet attached to the host online engine. The
+  // dispatcher (multi-step agent reasoning) is registered as an explicit
+  // not-ready failure; direct image/video generation never goes through here.
+  useEffect(() => {
+    setStudioDispatcher(async () => ({
+      ok: false,
+      error: "会话引擎尚未连接：当前独立端仅支持本地直接出图 / 出片",
+    }));
+    return () => setStudioDispatcher(null);
+  }, []);
+
+  // Agent-mode send: route through the dispatcher slot. The result is logged
+  // here until a session timeline / error surface is wired against the engine.
+  const handleSend = (text: string) => {
+    void studioDispatch({ text }).then((res) => {
+      if (!res.ok) console.warn(`[zaomeng] 会话未投递：${res.error ?? "未知原因"}`);
+    });
+  };
+
   return (
     <div className="zm-shell">
       <StudioSidebar
@@ -27,7 +50,7 @@ export function App() {
         historyOpen={false}
         pickedFile={null}
         picking={false}
-        onSend={noop}
+        onSend={(text) => handleSend(text)}
         onModeChange={noop}
         onSandboxScopeChange={noop}
         onToolSurfaceChange={noop}
